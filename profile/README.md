@@ -1,4 +1,9 @@
-# Warp
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="warp-logo-white.svg">
+    <img src="warp-logo.svg" alt="Warp" width="260">
+  </picture>
+</p>
 
 A statically typed, compiled language designed to be written mostly by AI agents working in parallel, and reviewed by humans. Not a language for building AI agents — a language for writing software with them.
 
