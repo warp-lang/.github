@@ -29,7 +29,7 @@ Every public repository in the organization, and the newest workflow run on its 
 | [`.github`](https://github.com/warp-lang/.github) | no workflow run on `main` | — | — |
 | [`agent-benchmarks`](https://github.com/warp-lang/agent-benchmarks) | no workflow run on `main` | — | — |
 | [`hello-world`](https://github.com/warp-lang/hello-world) | no workflow run on `main` | — | — |
-| [`warp`](https://github.com/warp-lang/warp) | [CI #9](https://github.com/warp-lang/warp/actions/runs/48835069807) | success | 11 December 2026 at 17:20 UTC |
+| [`warp`](https://github.com/warp-lang/warp) | [CI #11](https://github.com/warp-lang/warp/actions/runs/48838315690) | success | 11 December 2026 at 17:37 UTC |
 | [`warpboot`](https://github.com/warp-lang/warpboot) | [CI #36](https://github.com/warp-lang/warpboot/actions/runs/48837626387) | success | 11 December 2026 at 17:33 UTC |
 | [`warpc`](https://github.com/warp-lang/warpc) | no workflow run on `main` | — | — |
 
