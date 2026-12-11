@@ -11,6 +11,26 @@ Warp is a statically typed, compiled language designed to be written mostly by A
 
 **Status: design stage.** The specification is written and [`warpboot`](https://github.com/warp-lang/warpboot) parses and prints Warp; no compiler checks or runs a program yet.
 
+## Hello, world
+
+The whole program, in [`hello-world`](https://github.com/warp-lang/hello-world):
+
+```warp
+module main
+
+// Greets the world, and says so when the write fails.
+fn main(args: &List<String>) -> Int effect {io} {
+    let line = "hello, world\n"
+    let bytes = std::bytes_of(&line)
+    match std::stdout_write(&bytes) {
+        IoError => 1
+        _ => 0
+    }
+}
+```
+
+Today the toolchain parses it and stops there: `warpboot check` reports no diagnostics, and nothing yet checks or runs a program ([roadmap](https://github.com/warp-lang/warp/blob/main/docs/roadmap.md)).
+
 ## Start here
 
 | Read | What it covers |
