@@ -11,6 +11,8 @@ Warp is a statically typed, compiled language designed to be written mostly by A
 
 **Status: design stage.** The specification is written and [`warpboot`](https://github.com/warp-lang/warpboot) parses and prints Warp; no compiler checks or runs a program yet.
 
+[![Stars across the organization's repositories](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwarp-lang%2F.github%2Fmain%2Fprofile%2Fbadges%2Fstars.json)](https://github.com/orgs/warp-lang/repositories)
+
 ## State
 
 [State of Warp](STATE.md): every roadmap milestone and where it stands, the newest CI run in each repository, and the size of the corpus. It is generated from the repositories rather than written by hand, and it names the day its facts were read.
