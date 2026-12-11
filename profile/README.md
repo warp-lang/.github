@@ -1,31 +1,37 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="warp-logo-white.svg">
-    <img src="warp-logo.svg" alt="Warp" width="260">
+    <img src="warp-logo.svg" alt="Warp" width="240">
   </picture>
 </p>
 
-A statically typed, compiled language designed to be written mostly by AI agents working in parallel, and reviewed by humans. Not a language for building AI agents — a language for writing software with them.
+# warp-lang
 
-## About us
+Warp is a statically typed, compiled language designed to be written mostly by AI agents working in parallel, and reviewed by humans.
 
-Warp makes the source a canonical syntax tree with stable item IDs and one printed form, so agents' edits apply structurally, checks run per item, and diagnostics carry a stable code, exact spans, and a machine-applicable fix. Text stays the storage form, so git and editors keep working as they always have.
+**Status: design stage.** The specification is written and [`warpboot`](https://github.com/warp-lang/warpboot) parses and prints Warp; no compiler checks or runs a program yet.
 
-Start with [the design](https://github.com/warp-lang/warp/blob/main/docs/design.md).
+## Start here
+
+| Read | What it covers |
+| --- | --- |
+| [The design](https://github.com/warp-lang/warp/blob/main/docs/design.md) | The claim Warp makes, the guarantees behind it, and what each one costs. |
+| [The syntax](https://github.com/warp-lang/warp/blob/main/docs/syntax.md) | The rules and the surface in one screen. |
+| [The roadmap](https://github.com/warp-lang/warp/blob/main/docs/roadmap.md) | What is specified, what is built, and what comes next. |
+| [The toolchain contract](https://github.com/warp-lang/warp/blob/main/docs/toolchain-api.md) | The interface an editor, a checker, and a compiler speak. |
+| [How the repositories work](https://github.com/warp-lang/warp/blob/main/docs/repositories.md) | How one change becomes one issue, one pull request, and one merge. |
+| [AGENTS.md](https://github.com/warp-lang/warp/blob/main/AGENTS.md) | The rules a change follows; open an issue on `warp` to ask a question. |
 
 ## Projects
 
 | Repository | What it is |
 | --- | --- |
-| [warp](https://github.com/warp-lang/warp) | The specification: design, syntax, corpus, decisions. |
-| [warpboot](https://github.com/warp-lang/warpboot) | The Rust bootstrap compiler. |
-| [warpc](https://github.com/warp-lang/warpc) | The compiler, written in Warp. |
-| [.github](https://github.com/warp-lang/.github) | This profile. |
+| [`warp`](https://github.com/warp-lang/warp) | The specification: design, syntax, corpus, and decisions. |
+| [`warpboot`](https://github.com/warp-lang/warpboot) | The bootstrap compiler, in Rust. |
+| [`warpc`](https://github.com/warp-lang/warpc) | The compiler, in Warp. |
+| [`agent-benchmarks`](https://github.com/warp-lang/agent-benchmarks) | How agents implement one problem in each language. |
+| [`.github`](https://github.com/warp-lang/.github) | This page and the organization's assets. |
 
-## Contributing
+## License
 
-Every change starts as an issue and lands as its own pull request that closes it. Read the repository's `AGENTS.md` before opening either.
-
-## Contact
-
-Open an issue on [warp](https://github.com/warp-lang/warp/issues) to reach the people working on the language.
+No license file yet.
