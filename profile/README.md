@@ -54,4 +54,4 @@ Today the toolchain parses it and stops there: `warpboot check` reports no diagn
 
 ## License
 
-No license file yet.
+[`warp`](https://github.com/warp-lang/warp), [`warpboot`](https://github.com/warp-lang/warpboot), and [`warpc`](https://github.com/warp-lang/warpc) are MIT; each carries its license in its own `LICENSE` file. [`agent-benchmarks`](https://github.com/warp-lang/agent-benchmarks), [`hello-world`](https://github.com/warp-lang/hello-world), and this page's own repository, [`.github`](https://github.com/warp-lang/.github), have no license file yet.
