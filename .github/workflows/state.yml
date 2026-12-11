@@ -1,0 +1,82 @@
+name: State
+
+# Regenerates profile/STATE.md from the repositories and opens a pull request
+# when a fact on it changed. Nothing is written to `main`, which is protected:
+# the page moves by review like any other change.
+
+on:
+  schedule:
+    # Daily at 06:17 UTC.
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/state.py
+      - .github/workflows/state.yml
+      - profile/STATE.md
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+
+concurrency:
+  group: state
+  cancel-in-progress: false
+
+jobs:
+  state:
+    name: regenerate the state page
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v4
+
+      - name: Check out warp, for the roadmap and the corpus
+        uses: actions/checkout@v4
+        with:
+          repository: warp-lang/warp
+          path: warp
+
+      - name: Generate the page
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/state.py --org warp-lang --warp warp --out profile/STATE.md
+
+      - name: Show the page that was generated
+        run: git --no-pager diff --stat -- profile/STATE.md; git --no-pager diff -- profile/STATE.md
+
+      - name: Open a pull request, when a fact changed
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          if git diff --quiet -- profile/STATE.md; then
+            echo "state: the page is current, so there is nothing to open"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B state
+          git add profile/STATE.md
+          git commit -m "CHORE: Regenerate the state page"
+
+          # A pull request is only ever updated from the branch it is on, and
+          # only from the commit fetched a line ago: if something else pushed
+          # meanwhile, this fails instead of overwriting it.
+          remote=$(git ls-remote origin refs/heads/state | cut -f1)
+          if [ -n "$remote" ]; then
+            git push --force-with-lease=refs/heads/state:"$remote" origin HEAD:refs/heads/state
+          else
+            git push origin HEAD:refs/heads/state
+          fi
+
+          if [ "$(gh pr list --head state --state open --json number --jq 'length')" = "0" ]; then
+            gh pr create --base main --head state \
+              --title "CHORE: Regenerate the state page" \
+              --body "Regenerated from the repositories by this workflow: the roadmap's milestones, each repository's newest CI run, the corpus counts, and the SPEC.lock pins. It closes no issue, because no issue describes a regeneration; the diff is what changed in the repositories. Merging it, and only merging it, moves the page."
+          else
+            echo "state: pull request #$(gh pr list --head state --state open --json number --jq '.[0].number') was updated in place"
+          fi
