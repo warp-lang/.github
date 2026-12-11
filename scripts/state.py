@@ -525,6 +525,8 @@ def main(argv):
     args = parser.parse_args(argv)
 
     api = Api(args.api, os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN"))
+    # Importing warp's tools must not leave __pycache__ in someone's checkout.
+    sys.dont_write_bytecode = True
     links = load_tool(args.warp, "check_docs_links")
     shape = load_tool(args.warp, "check_corpus_shape")
 
