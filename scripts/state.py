@@ -16,6 +16,11 @@ What it reads:
 - **Each repository's CI**, from the GitHub API: the newest workflow run on
   the repository's default branch. A call that fails after retries is printed
   as unavailable in that repository's row, never dropped.
+- **The organization's stars**, summed from the listing the page is built
+  from: each public repository's `stargazers_count`, written as a shields.io
+  endpoint document (`--badges`) so the profile can show one number. A listing
+  that carries no whole count for a repository fails the run rather than
+  counting it as zero.
 - **The corpus**, counted through the same helpers `warp`'s own CI uses
   (`tools/check_corpus_shape.py`, imported from the checkout), so the number
   printed here is the number that check reports: one case per directory.
@@ -323,6 +328,74 @@ def public_repositories(api, org):
     return public, withheld
 
 
+def starred(repositories):
+    """Each public repository's star count, and the total over all of them.
+
+    The count is read from the listing the page is built from, so the badge can
+    never describe a different set of repositories than the page lists, and a
+    repository added or removed from the organization moves both together. A
+    repository whose count is missing, or is not a whole number, fails the run:
+    a badge is a claim about how many people starred the organization, and a
+    zero written in place of an unread number is a wrong claim on a public page.
+    """
+    counts = []
+    broken = []
+    for repo in repositories:
+        count = repo.get("stargazers_count")
+        if isinstance(count, bool) or not isinstance(count, int):
+            broken.append(repo["name"])
+        else:
+            counts.append((repo["name"], count))
+    if broken:
+        fail(
+            "the repository listing carries no whole star count for %s, so no "
+            "badge was written: a count of zero in place of an unread number "
+            "would be a wrong number on the organization page" % conjunction(broken)
+        )
+    return counts, sum(count for _, count in counts)
+
+
+def badge_document(total):
+    """Shields' endpoint schema, and nothing a reader of it could trip on.
+
+    Shields reads three fields from an endpoint document: a schema version it
+    knows, a label, and a message it draws as the badge's value. `message` is a
+    string because that is what shields renders, and the document holds no
+    date, so its content changes exactly when the number does.
+    """
+    return (
+        json.dumps(
+            {"schemaVersion": 1, "label": "stars", "message": str(total)},
+            indent=2,
+        )
+        + "\n"
+    )
+
+
+def write_badge(path, total):
+    """Write the endpoint document, and only when the number in it changed.
+
+    A badge rewritten on a day nothing changed would open the same pull request
+    every day, which is the reason the page keeps its own date still.
+    """
+    text = badge_document(total)
+    previous = None
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                previous = handle.read()
+        except OSError as error:
+            fail("cannot read %s: %s" % (path, error))
+    if previous == text:
+        print("state: unchanged (%s reads %d stars)" % (path, total), file=sys.stderr)
+        return
+    directory = os.path.dirname(os.path.abspath(path))
+    os.makedirs(directory, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+    print("state: written (%s reads %d stars)" % (path, total), file=sys.stderr)
+
+
 def latest_run(api, org, repo):
     query = urllib.parse.urlencode({"branch": repo["default_branch"], "per_page": 1})
     try:
@@ -520,6 +593,11 @@ def main(argv):
     parser.add_argument("--warp", required=True, help="a checkout of the warp repository")
     parser.add_argument("--out", default="profile/STATE.md")
     parser.add_argument(
+        "--badges",
+        default="profile/badges/stars.json",
+        help="where the shields.io endpoint document for the total stars is written",
+    )
+    parser.add_argument(
         "--api", default=os.environ.get("GITHUB_API_URL", "https://api.github.com")
     )
     args = parser.parse_args(argv)
@@ -556,6 +634,7 @@ def main(argv):
         fail("cannot read the commit of %s: %s" % (args.warp, error))
 
     repositories, withheld = public_repositories(api, args.org)
+    stars, total = starred(repositories)
 
     rows = []
     pins = []
@@ -605,9 +684,11 @@ def main(argv):
             handle.write(text)
         print("state: written (%s)" % args.out, file=sys.stderr)
 
+    write_badge(args.badges, total)
+
     print(
         "state: %d milestones, %d repositories, %d examples, %d tests, %d pins, "
-        "%d unavailable"
+        "%d unavailable, %d stars (%s)"
         % (
             len(milestones),
             len(repositories),
@@ -615,6 +696,8 @@ def main(argv):
             counts["tests"],
             len(pins),
             sum(1 for _, run in rows if "unavailable" in run),
+            total,
+            ", ".join("%s %d" % (name, count) for name, count in stars),
         ),
         file=sys.stderr,
     )
