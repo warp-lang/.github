@@ -9,13 +9,14 @@
 
 The organization-level files GitHub reads for warp-lang: the profile page, the [Warp](https://github.com/warp-lang/warp) logo lockups, and the social and icon assets.
 
-**Status: no code.** The page, the lockups, and the assets exist; nothing in this repository is built or tested.
+**Status: one generated page.** The page, the lockups, and the assets exist, and `profile/STATE.md` is generated from the other repositories by [.github/workflows/state.yml](.github/workflows/state.yml). Nothing else here is built or tested.
 
 ## Start here
 
 | Read | What it covers |
 | --- | --- |
 | [profile/README.md](profile/README.md) | The organization page at github.com/warp-lang. |
+| [profile/STATE.md](profile/STATE.md) | What the repositories say today: the milestones, each repository's CI, and the corpus. Generated; edit the generator, never this file. |
 | [warp](https://github.com/warp-lang/warp) | The language: design, specification, examples, and test corpus. |
 | [How the repositories work](https://github.com/warp-lang/warp/blob/main/docs/repositories.md) | What lives in each of the five repositories. |
 | [profile/JetBrainsMono-OFL.txt](profile/JetBrainsMono-OFL.txt) | The license the wordmark's typeface ships under. |
@@ -33,6 +34,20 @@ The organization-level files GitHub reads for warp-lang: the profile page, the [
 | `profile/warp-mark.svg`, `warp-mark-white.svg` | The mark alone, where the name already appears or the space is square. |
 
 The wordmark is set in JetBrains Mono and shipped as outlines.
+
+## The state page
+
+`profile/STATE.md` is not written by hand. [scripts/state.py](scripts/state.py) reads the roadmap in `warp`, each repository's newest CI run from the GitHub API, the corpus counts through the helpers `warp`'s own CI uses, and every `SPEC.lock`; [.github/workflows/state.yml](.github/workflows/state.yml) runs it daily at 06:17 UTC and on demand, and opens a pull request only when a fact on the page changed. Nothing is pushed to `main`.
+
+To run it by hand, which is also how a reviewer checks a change without waiting for the schedule:
+
+```sh
+git clone https://github.com/warp-lang/.github && cd .github
+git clone https://github.com/warp-lang/warp ../warp
+GITHUB_TOKEN=$(gh auth token) python3 scripts/state.py --warp ../warp --out profile/STATE.md
+```
+
+It prints the page it built, and writes it only when it differs from the one on disk.
 
 ## License
 
